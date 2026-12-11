@@ -1,0 +1,15 @@
+,"Baseline, hot ≥ 25",× share 75+,+ Dép.×year FE × share 75+,Young départements,Old départements
+≥ 25 °C (hot days),0.193***,0.214***,0.232***,0.162***,0.225***
+≥ 25 °C (hot days) ,(0.036),(0.035),(0.022),(0.040),(0.038)
+≥ 25 °C × share 75+ (std.),,0.157***,0.024,,
+≥ 25 °C × share 75+ (std.) ,,(0.034),(0.017),,
+Département × month FE,✓,✓,✓,✓,✓
+Year FE,✓,✓,✓,✓,✓
+Département × year FE,,,✓,,
+Rain bins,✓,✓,✓,✓,✓
+Wind bins,✓,✓,✓,✓,✓
+Humidity bins,✓,✓,✓,✓,✓
+Pollution controls,,,,,
+Clustered SE,dep,dep,dep,dep,dep
+Observations,"9,500","9,500","9,500","4,800","4,700"
+R² (within),0.021,0.029,0.046,0.026,0.019
