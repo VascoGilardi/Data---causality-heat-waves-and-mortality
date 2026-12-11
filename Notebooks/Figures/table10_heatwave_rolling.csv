@@ -1,0 +1,12 @@
+,(1) Dummy only,(2) Dép.×month FE,(3) + Year FE,(4) + Weather = BASELINE
+Heatwave month (0/1),4.205**,3.949***,1.352***,1.110***
+Heatwave month (0/1) ,(1.924),(0.436),(0.310),(0.337)
+Département × month FE,,✓,✓,✓
+Year FE,,,✓,✓
+Rain bins,,,,✓
+Wind bins,,,,✓
+Humidity bins,,,,✓
+Pollution controls,,,,
+Clustered SE,dep,dep,dep,dep
+Observations,"9,500","9,500","9,500","9,500"
+R² (within),0.006,0.035,0.005,0.012
