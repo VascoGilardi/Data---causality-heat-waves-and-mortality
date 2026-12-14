@@ -5,6 +5,7 @@
 - reg_table():   regression table (coefficient, stars, standard error, model information)
 - small_table(): compact one-line-per-model table
 - draw_map():    map of France by département
+- double_map():  interactive map by département and summer (temperature and death rate, with play button)
 """
 import json
 import numpy as np
@@ -132,3 +133,63 @@ def draw_map(ax, geo, values, cmap, title, unit):
     ax.add_collection(pc); ax.autoscale_view(); ax.set_aspect(1.45); ax.axis("off")
     ax.set_title(title, loc="left", color=INK, fontsize=11)
     cb = plt.colorbar(pc, ax=ax, shrink=0.6, pad=0.01); cb.set_label(unit, color=INK); cb.outline.set_visible(False)
+
+
+def double_map(panel, geo, start=2003):
+    # interactive map by département and summer (play button): temperature (left) and death rate (right) vs the département's own average
+    import plotly.graph_objects as go
+    from plotly.colors import sample_colorscale
+    from plotly.subplots import make_subplots
+    t = (panel.assign(temp=panel["tmean"] * panel["n_days"]).groupby(["dep", "year"])
+         .agg(temp=("temp", "sum"), days=("n_days", "sum"), deaths=("deaths", "sum"), pop=("population", "first")))
+    t["temp"], t["rate"] = t["temp"] / t["days"], t["deaths"] / t["pop"] * 1e5        # summer mean temperature, deaths per 100,000
+    own = t.groupby("dep")[["temp", "rate"]].transform("mean")                       # the département's own 2000–2025 average
+    t["d_temp"], t["d_rate"] = t["temp"] - own["temp"], (t["rate"] / own["rate"] - 1) * 100
+    k = np.cos(np.radians(46.5))                                                     # keeps France's proportions
+    shapes = []
+    for f in geo["features"]:
+        g, xs, ys = f["geometry"], [], []
+        for p in ([g["coordinates"]] if g["type"] == "Polygon" else g["coordinates"]):
+            xs += [round(c[0] * k, 3) for c in p[0]] + [None]; ys += [round(c[1], 3) for c in p[0]] + [None]
+        code = f["properties"]["code"]
+        shapes.append(("20" if code in ("2A", "2B") else code, "Corse" if code in ("2A", "2B") else f["properties"]["nom"], xs, ys))
+    years = sorted(int(y) for y in panel["year"].unique())
+    maps = [("d_temp", 2.5, 0.5, [[0, "#ffffff"], [0.4, "#f0b8a8"], [0.7, RED], [1, "#6b1610"]], " °C", 0.22),
+            ("d_rate", 20, 5, [[0, "#ffffff"], [0.4, "#a9b8e0"], [0.7, BLUE], [1, "#101f4a"]], " %", 0.78)]
+
+    def look(var, top, scale, year):                                                 # colours and hover texts of one summer
+        out = []
+        for code, name, _, _ in shapes:
+            r = t.loc[(code, year)]
+            out.append(dict(fillcolor=sample_colorscale(scale, [min(max(r[var] / top, 0), 1)])[0],
+                            text=f"<b>{name}</b>, {year}<br>Mean temperature: {r.temp:.1f} °C ({r.d_temp:+.1f} vs usual)"
+                                 f"<br>Deaths per 100,000: {r.rate:.0f} ({r.d_rate:+.1f} % vs usual)"))
+        return out
+
+    fig = make_subplots(rows=1, cols=2, horizontal_spacing=0.04, subplot_titles=("Heat: summer temperature", "Mortality: summer death rate"))
+    for j, (var, top, step, scale, unit, x) in enumerate(maps, 1):
+        for (_, _, xs, ys), l in zip(shapes, look(var, top, scale, start)):
+            fig.add_trace(go.Scatter(x=xs, y=ys, fill="toself", mode="lines", hoveron="fills", hoverinfo="text",
+                                     line=dict(color="#b9b4b8", width=0.5), showlegend=False, **l), row=1, col=j)
+    for j, (var, top, step, scale, unit, x) in enumerate(maps, 1):                   # colour bars below the maps
+        ticks = np.arange(0, top + step / 2, step)
+        fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers", hoverinfo="skip", showlegend=False,
+                                 marker=dict(colorscale=scale, cmin=0, cmax=top, color=[0], showscale=True,
+                                             colorbar=dict(orientation="h", x=x, xanchor="center", y=0.04, yanchor="top", len=0.36, thickness=10,
+                                                           outlinecolor="#b9b4b8", outlinewidth=0.5, tickvals=ticks, tickfont=dict(size=10),
+                                                           ticktext=["usual"] + [f"+{v:g}" for v in ticks[1:-1]] + [f"+{top:g}{unit}"]))), row=1, col=j)
+        fig.update_xaxes(visible=False, row=1, col=j)
+        fig.update_yaxes(visible=False, domain=[0.07, 1], scaleanchor="x" if j == 1 else "x2", row=1, col=j)
+    fig.frames = [go.Frame(name=str(y), traces=list(range(2 * len(shapes))),
+                           data=[go.Scatter(**l) for m in maps for l in look(m[0], m[1], m[3], y)]) for y in years]
+    go_to = lambda ms: dict(mode="immediate", frame=dict(duration=ms, redraw=True), transition=dict(duration=0))
+    fig.update_layout(height=600, margin=dict(l=10, r=10, t=40, b=10), paper_bgcolor="white", plot_bgcolor="white",
+                      font=dict(family="Verdana", color=INK, size=12),
+                      sliders=[dict(active=years.index(start), x=0.26, len=0.72, pad=dict(t=50),
+                                    currentvalue=dict(prefix="Summer ", font=dict(size=20)),
+                                    steps=[dict(label=str(y), method="animate", args=[[str(y)], go_to(0)]) for y in years])],
+                      updatemenus=[dict(type="buttons", direction="left", x=0, xanchor="left", y=0, yanchor="top", pad=dict(t=80),
+                                        showactive=False,
+                                        buttons=[dict(label="▶ Play", method="animate", args=[None, dict(go_to(900), fromcurrent=True)]),
+                                                 dict(label="■ Pause", method="animate", args=[[None], go_to(0)])])])
+    return fig
