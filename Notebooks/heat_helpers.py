@@ -4,8 +4,8 @@
 - fe_ols():      OLS with fixed effects (weighted demeaning), population weights, clustered standard errors
 - reg_table():   regression table (coefficient, stars, standard error, model information)
 - small_table(): compact one-line-per-model table
-- draw_map():    map of France by département
-- double_map():  interactive map by département and summer (temperature and death rate, with play button)
+- draw_map():    map of France by department
+- double_map():  interactive map by department and summer (temperature and death rate, with play button)
 """
 import json
 import numpy as np
@@ -77,8 +77,8 @@ def fe_ols(df, y, xs, fe=(), weight="population", cluster=("dep",), cov="cluster
     return res
 
 
-FE_NAMES = {"dep": "Département", "dep_month": "Département × month", "year": "Year", "year_month": "Year × month",
-            "dep_year": "Département × year", "dow": "Day of week"}
+FE_NAMES = {"dep": "Department", "dep_month": "Department × month", "year": "Year", "year_month": "Year × month",
+            "dep_year": "Department × year", "dow": "Day of week"}
 
 def reg_table(results, keep, labels=None):
     # regression table: coefficient + stars, standard error in brackets, then model information
@@ -122,7 +122,7 @@ def small_table(results, vars_, labels):
 
 
 def draw_map(ax, geo, values, cmap, title, unit):
-    # colour each département by values[code]; Corsica (2A, 2B) = "20" as in the death data
+    # colour each department by values[code]; Corsica (2A, 2B) = "20" as in the death data
     polys, vals = [], []
     for f in geo["features"]:
         code = "20" if f["properties"]["code"] in ("2A", "2B") else f["properties"]["code"]
@@ -136,14 +136,14 @@ def draw_map(ax, geo, values, cmap, title, unit):
 
 
 def double_map(panel, geo, start=2003):
-    # interactive map by département and summer (play button): temperature (left) and death rate (right) vs the département's own average
+    # interactive map by department and summer (play button): temperature (left) and death rate (right) vs the department's own average
     import plotly.graph_objects as go
     from plotly.colors import sample_colorscale
     from plotly.subplots import make_subplots
     t = (panel.assign(temp=panel["tmean"] * panel["n_days"]).groupby(["dep", "year"])
          .agg(temp=("temp", "sum"), days=("n_days", "sum"), deaths=("deaths", "sum"), pop=("population", "first")))
     t["temp"], t["rate"] = t["temp"] / t["days"], t["deaths"] / t["pop"] * 1e5        # summer mean temperature, deaths per 100,000
-    own = t.groupby("dep")[["temp", "rate"]].transform("mean")                       # the département's own 2000–2025 average
+    own = t.groupby("dep")[["temp", "rate"]].transform("mean")                       # the department's own 2000–2025 average
     t["d_temp"], t["d_rate"] = t["temp"] - own["temp"], (t["rate"] / own["rate"] - 1) * 100
     k = np.cos(np.radians(46.5))                                                     # keeps France's proportions
     shapes = []

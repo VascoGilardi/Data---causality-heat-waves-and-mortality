@@ -111,7 +111,7 @@ inc = pd.read_csv(f"{DATA}/income_dep_2000_2025.csv", dtype={"dep": str})
 area = pd.read_csv(f"{DATA}/dep_info.csv", dtype={"dep": str}).set_index("dep")["area_km2"]
 apl = pd.read_csv(f"{DATA}/APL/apl_mg_dep_2022_2024.csv", dtype={"dep": str})
 tour = pd.read_csv(f"{DATA}/tourism/tourism_beds_dep_2023.csv", dtype={"dep": str}).set_index("dep")
-TOURIST10 = tour.sort_values("rank").index[:10].tolist()     # 10 départements with most tourist beds per resident
+TOURIST10 = tour.sort_values("rank").index[:10].tolist()     # 10 departments with most tourist beds per resident
 pop_y = month_all.groupby(["dep", "year"])[["population", "pop_75"]].first().reset_index()
 
 Zraw = (hc.assign(gp=hc["gp_independent_per100k"] + hc["gp_salaried_per100k"],
@@ -179,7 +179,7 @@ N_MONTHS = len(mz)
 
 # ---------------------------------------------------------------- tables
 def table_variables():
-    """Table: the variables of this section (values 2012–2024, 95 départements)."""
+    """Table: the variables of this section (values 2012–2024, 95 departments)."""
     rows = [("GPs per 100,000", "gp", "DREES (RPPS)", "Access to care (main measure)", "{:.0f}"),
             ("Share aged 75+ (%)", "share75", "INSEE", "Control", "{:.1f}"),
             ("Population density (inhabitants per km²)", "density", "INSEE", "Control (log in the model)", "{:.0f}"),
@@ -202,8 +202,8 @@ def table_H1():
     for z in ALL:
         for h, lab in [("T_25_28", "× day 25–28 °C"), ("T_ge28", "× day ≥ 28 °C")]:
             rows[(Z_LAB[z], lab)] = {"One at a time": cell(alone[z], hx(h, z)), "All four together": cell(joint, hx(h, z))}
-    rows[("Hot day, average département", "day 25–28 °C")] = {"One at a time": "", "All four together": cell(joint, "T_25_28")}
-    rows[("Hot day, average département", "day ≥ 28 °C")] = {"One at a time": "", "All four together": cell(joint, "T_ge28")}
+    rows[("Hot day, average department", "day 25–28 °C")] = {"One at a time": "", "All four together": cell(joint, "T_25_28")}
+    rows[("Hot day, average department", "day ≥ 28 °C")] = {"One at a time": "", "All four together": cell(joint, "T_ge28")}
     return pd.DataFrame(rows).T
 
 
@@ -215,7 +215,7 @@ def table_H2():
         "Z compared over all years (not within years)": (het(ALL, df=add_inter(sample, Zt=Zpool)), "gp", HOT2),
         "Z fixed in 2012": (het(ALL, df=add_inter(sample, fixed=Z2012), main=False), "gp", HOT2),
         "Without Île-de-France": (het(ALL, df=mz[~mz["dep"].isin(IDF)]), "gp", HOT2),
-        "Without the 10 most touristic départements": (het(ALL, df=mz[~mz["dep"].isin(TOURIST10)]), "gp", HOT2),
+        "Without the 10 most touristic departments": (het(ALL, df=mz[~mz["dep"].isin(TOURIST10)]), "gp", HOT2),
         "Medicine beds instead of GPs": (het(["beds_med"] + ALL[1:]), "beds_med", HOT2),
         "Summers 2023–2025, GPs": (r_gp_apl, "gp", HOT2),
         "Summers 2023–2025, APL instead of GPs": (r_apl, "apl_mg", HOT2),
@@ -247,7 +247,7 @@ def figure_where():
         ax.set_title(title, loc="left", color=INK, fontsize=11)
     axes[0].set_yticks(range(len(order)), [Z_LAB[z] for z in order])
     axes[0].legend(frameon=False, loc="lower left", fontsize=8.5)
-    fig.suptitle("Where is heat deadlier? Change in the effect of one hot day in a département 1 SD above the others",
+    fig.suptitle("Where is heat deadlier? Change in the effect of one hot day in a department 1 SD above the others",
                  x=0.01, ha="left", color=INK, fontsize=11)
     fig.supxlabel("Extra deaths per 100,000 in the month (95% CI; left of 0 = smaller heat effect; filled = p < 0.05)",
                   fontsize=9.5, color=INK)
