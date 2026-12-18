@@ -6,7 +6,7 @@ We estimate how much one more hot day raises mortality in the 95 departments of 
 
 ## The report
 
-**[`Report_Heat_France_v1.ipynb`](Report_Heat_France_v1.ipynb)** is the article. Open it and choose *Run All*; it runs from top to bottom in about two minutes.
+**[`Eagle_Notebook_DataScience.ipynb`](Eagle_Notebook_DataScience.ipynb)** is the article. Open it and choose *Run All*; it runs from top to bottom in about two minutes.
 
 The notebook also runs on its own, outside this repository: it then downloads the helper files, the data and the images from this repository on GitHub.
 
@@ -14,7 +14,7 @@ The notebook also runs on its own, outside this repository: it then downloads th
 
 | File / folder | Content |
 |---|---|
-| `Report_Heat_France_v1.ipynb` | the article (main text, figures, tables, appendix, references) |
+| `Eagle_Notebook_DataScience.ipynb` | the article (main text, figures, tables, appendix, references) |
 | `heat_helpers.py` | helper functions used by the report: data loading, regressions with fixed effects and clustered standard errors, tables, maps |
 | `het_section.py` | all calculations for the Treatment section (access to GPs) |
 | `00_Data_Preparation.ipynb` | builds `panel_month_summer.csv` and `dep_info.csv` from the raw daily files (not needed to run the report) |
