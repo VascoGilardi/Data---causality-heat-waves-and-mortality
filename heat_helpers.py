@@ -15,7 +15,7 @@ import matplotlib.pyplot as plt
 from matplotlib.collections import PolyCollection
 
 REPO = "https://raw.githubusercontent.com/VascoGilardi/Data---causality-heat-waves-and-mortality/main/data/"
-LOCAL = "../data/"
+LOCAL = "data/"
 
 # style used in all figures
 INK, BLUE, GREY, RED, ORANGE, LIGHT = "#2a3f5f", "#23449B", "#94868F", "#C0392B", "#E08A3C", "#d6dcef"
@@ -26,7 +26,7 @@ plt.rcParams.update({"font.family": "Verdana", "font.size": 10, "axes.edgecolor"
 
 def load(name, kind="csv", **kw):
     # GitHub first, then a local copy of the data folder
-    for path in [REPO + name, LOCAL + name, "../" + name]:
+    for path in [REPO + name, LOCAL + name, name]:
         try:
             if kind == "csv":
                 return pd.read_csv(path, dtype={"dep": str}, **kw)

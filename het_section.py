@@ -13,7 +13,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager
 
 warnings.filterwarnings("ignore")
-DATA, FIG = "../data", "Figures"
+DATA, FIG = "data", "Figures"
 os.makedirs(FIG, exist_ok=True)
 KW = dict(sep=";", decimal=",", dtype={"dep": str}, encoding="utf-8-sig")
 SUMMER, EXCLUDE_YEARS = [6, 7, 8, 9], [2003]
